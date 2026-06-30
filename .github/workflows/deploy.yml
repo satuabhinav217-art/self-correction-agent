@@ -1,0 +1,39 @@
+# 1. Name of the automated workflow pipeline
+name: Python Code Quality & Validation Pipeline
+
+# 2. Define the automation triggers (Triggers on any push or pull request to the main branch)
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+# 3. Define the sequence of automated engineering tasks (jobs)
+jobs:
+  lint-and-validate:
+    # Use a fresh, lightweight Ubuntu Linux virtual environment provided by GitHub
+    runs-on: ubuntu-latest
+
+    steps:
+      # Step 1: Check out your repository code onto the virtual runner machine
+      - name: Checkout Repository Code
+        uses: actions/checkout@v4
+
+      # Step 2: Dynamically pull and initialize an official isolated Python environment
+      - name: Set up Python 3.11 Environment
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          # Caches pip dependencies so future pipeline runs execute much faster
+          cache: 'pip'
+
+      # Step 3: Upgrade pip and install requirements to verify environment stability
+      - name: Install Project Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+
+      # Step 4: Simple Syntax Check (Smoke test to ensure code has no basic script breaks)
+      - name: Run Python Syntax Smoke Test
+        run: |
+          python -m compileall .
