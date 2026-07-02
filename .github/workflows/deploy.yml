@@ -71,13 +71,71 @@ jobs:
       # ==========================================
       
       # This step acts as your automated deployment sanity check
+      # ==========================================
+      # AUTOMATED TEST DEPLOYMENT VERIFICATION
+      # ==========================================
+      
       - name: Verify Container Boot & Test Deployment
         run: |
           echo "Starting test deployment step..."
-          # Run the container locally inside the virtual runner machine
-          docker run -d --name test-deployment-check -p 8000:8000 ghcr.io/${{ github.repository }}:latest
+          # Pass the repository secret dynamically into the test container run
+          docker run -d \
+            --name test-deployment-check \
+            -p 8000:8000 \
+            -e GEMINI_API_KEY="${{ secrets.GEMINI_API_KEY }}" \
+            ghcr.io/${{ github.repository }}:latest
           
-          # Give the Uvicorn/FastAPI engine 5 seconds to boot up cleanly
+          # Give the engine 5 seconds to boot up cleanly
+          sleep 5
+          
+          # Check container status to make sure it didn't crash on launch
+          if [ "$(docker inspect -f '{{.State.Running}}' test-deployment-check)" = "true" ]; then
+            echo "Success: Container compiled and deployed smoothly without crashing!"
+            docker stop test-deployment-check
+          else
+            echo "Error: Container crashed during test deployment boot phase."
+            docker logs test-deployment-check
+            exit 1
+          fi# ==========================================
+      # AUTOMATED TEST DEPLOYMENT VERIFICATION
+      # ==========================================
+      
+      - name: Verify Container Boot & Test Deployment
+        run: |
+          echo "Starting test deployment step..."
+          # Pass the repository secret dynamically into the test container run
+          docker run -d \
+            --name test-deployment-check \
+            -p 8000:8000 \
+            -e GEMINI_API_KEY="${{ secrets.GEMINI_API_KEY }}" \
+            ghcr.io/${{ github.repository }}:latest
+          
+          # Give the engine 5 seconds to boot up cleanly
+          sleep 5
+          
+          # Check container status to make sure it didn't crash on launch
+          if [ "$(docker inspect -f '{{.State.Running}}' test-deployment-check)" = "true" ]; then
+            echo "Success: Container compiled and deployed smoothly without crashing!"
+            docker stop test-deployment-check
+          else
+            echo "Error: Container crashed during test deployment boot phase."
+            docker logs test-deployment-check
+            exit 1
+          fi# ==========================================
+      # AUTOMATED TEST DEPLOYMENT VERIFICATION
+      # ==========================================
+      
+      - name: Verify Container Boot & Test Deployment
+        run: |
+          echo "Starting test deployment step..."
+          # Pass the repository secret dynamically into the test container run
+          docker run -d \
+            --name test-deployment-check \
+            -p 8000:8000 \
+            -e GEMINI_API_KEY="${{ secrets.GEMINI_API_KEY }}" \
+            ghcr.io/${{ github.repository }}:latest
+          
+          # Give the engine 5 seconds to boot up cleanly
           sleep 5
           
           # Check container status to make sure it didn't crash on launch
