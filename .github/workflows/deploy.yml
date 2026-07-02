@@ -96,7 +96,7 @@ jobs:
             echo "Error: Container crashed during test deployment boot phase."
             docker logs test-deployment-check
             exit 1
-          fi# ==========================================
+          fi # ==========================================
       # AUTOMATED TEST DEPLOYMENT VERIFICATION
       # ==========================================
       
